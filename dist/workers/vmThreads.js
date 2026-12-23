@@ -1,5 +1,5 @@
 import { w as workerInit } from '../chunks/init-threads.UqtMufv7.js';
-import { s as setupVmWorker, r as runVmTests } from '../chunks/vm.B7FkDFDN.js';
+import { s as setupVmWorker, r as runVmTests } from '../chunks/vm.7buZlYuv.js';
 import 'node:worker_threads';
 import '../chunks/init.wWYRfivN.js';
 import 'node:fs';
@@ -27,7 +27,7 @@ import '../chunks/inspector.CvyFGlXm.js';
 import '../chunks/console.DoDz9OtE.js';
 import 'node:stream';
 import '../chunks/resolver.CcF6RvKc.js';
-import '../chunks/setup-common.B4thxEYH.js';
+import '../chunks/setup-common.DeU067LO.js';
 import '../chunks/plugins.Cigb0uSy.js';
 
 workerInit({

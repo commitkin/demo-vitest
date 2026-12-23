@@ -25,10 +25,6 @@ function getSuites(suite) {
 	return toArray(suite).flatMap((s) => s.type === "suite" ? [s, .../* @__PURE__ */ getSuites(s.tasks)] : []);
 }
 /* @__NO_SIDE_EFFECTS__ */
-function hasTests(suite) {
-	return toArray(suite).some((s) => s.tasks.some((c) => /* @__PURE__ */ isTestCase(c) || /* @__PURE__ */ hasTests(c)));
-}
-/* @__NO_SIDE_EFFECTS__ */
 function hasFailed(suite) {
 	return toArray(suite).some((s) => s.result?.state === "fail" || s.type === "suite" && /* @__PURE__ */ hasFailed(s.tasks));
 }
@@ -54,10 +50,6 @@ function getTestName(task, separator = " > ") {
 /* @__NO_SIDE_EFFECTS__ */
 function createTaskName(names, separator = " > ") {
 	return names.filter((name) => name !== void 0).join(separator);
-}
-/* @__NO_SIDE_EFFECTS__ */
-function hasBenchmark(suite) {
-	return toArray(suite).some((s) => s?.tasks?.some((c) => c.meta?.benchmark || /* @__PURE__ */ hasBenchmark(c)));
 }
 /* @__NO_SIDE_EFFECTS__ */
 function hasFailedSnapshot(suite) {
@@ -195,14 +187,15 @@ function interpretTaskModes(file, namePattern, testLocations, testIds, testTagsF
 	const testIdsSet = testIds ? new Set(testIds) : void 0;
 	const traverseSuite = (suite, parentIsOnly, parentMatchedWithLocation) => {
 		const suiteIsOnly = parentIsOnly || suite.mode === "only";
-		// Check if any tasks in this suite have `.only` - if so, only those should run
-		const hasSomeTasksOnly = onlyMode && suite.tasks.some((t) => t.mode === "only" || t.type === "suite" && /* @__PURE__ */ someTasksAreOnly(t));
+		// Check if any tasks in this suite have `.only` - if so, only those should run.
+		// `containsOnly` is computed during collection (in the runtime/AST collectors).
+		const hasSomeTasksOnly = !!(onlyMode && suite.containsOnly);
 		suite.tasks.forEach((t) => {
 			// Check if either the parent suite or the task itself are marked as included
 			// If there are tasks with `.only` in this suite, only include those (not all tasks from describe.only)
-			const includeTask = hasSomeTasksOnly ? t.mode === "only" || t.type === "suite" && /* @__PURE__ */ someTasksAreOnly(t) : suiteIsOnly || t.mode === "only";
+			const includeTask = hasSomeTasksOnly ? t.mode === "only" || t.type === "suite" && !!t.containsOnly : suiteIsOnly || t.mode === "only";
 			if (onlyMode) {
-				if (t.type === "suite" && (includeTask || /* @__PURE__ */ someTasksAreOnly(t))) {
+				if (t.type === "suite" && (includeTask || t.containsOnly)) {
 					// Don't skip this suite
 					if (t.mode === "only") {
 						checkAllowOnly(t, allowOnly);
@@ -227,7 +220,7 @@ function interpretTaskModes(file, namePattern, testLocations, testIds, testTagsF
 				else if (t.type === "test") t.mode = "skip";
 			}
 			if (t.type === "test") {
-				if (namePattern && !getTaskFullName(t).match(namePattern)) t.mode = "skip";
+				if (namePattern && !t.fullTestName.match(namePattern)) t.mode = "skip";
 				if (testIdsSet && !testIdsSet.has(t.id)) t.mode = "skip";
 				if (testTagsFilter && !testTagsFilter(t.tags || [])) t.mode = "skip";
 			} else if (t.type === "suite") if (t.mode === "skip") skipAllTasks(t);
@@ -255,13 +248,6 @@ function interpretTaskModes(file, namePattern, testLocations, testIds, testTagsF
 			stack: error.stack
 		});
 	}
-}
-function getTaskFullName(task) {
-	return `${task.suite ? `${getTaskFullName(task.suite)} ` : ""}${task.name}`;
-}
-/* @__NO_SIDE_EFFECTS__ */
-function someTasksAreOnly(suite) {
-	return suite.tasks.some((t) => t.mode === "only" || t.type === "suite" && /* @__PURE__ */ someTasksAreOnly(t));
 }
 function skipAllTasks(suite) {
 	suite.tasks.forEach((t) => {
@@ -292,4 +278,4 @@ function checkAllowOnly(task, allowOnly) {
 	};
 }
 
-export { calculateSuiteHash, convertTasksToEvents, createFileTask, createTaskName, generateFileHash, generateHash, getFullName, getNames, getSuites, getTasks, getTestName, getTests, hasBenchmark, hasFailed, hasFailedSnapshot, hasTests, interpretTaskModes, isTestCase, someTasksAreOnly };
+export { calculateSuiteHash, convertTasksToEvents, createFileTask, createTaskName, generateFileHash, generateHash, getFullName, getNames, getSuites, getTasks, getTestName, getTests, hasFailed, hasFailedSnapshot, interpretTaskModes, isTestCase };

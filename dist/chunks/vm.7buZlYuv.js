@@ -10,7 +10,7 @@ import { l as lookupPackageScopeType } from './resolver.CcF6RvKc.js';
 import { dirname as dirname$1 } from 'node:path';
 import { getDefaultRequestStubs } from '../module-evaluator.js';
 import { s as startVitestModuleRunner, V as VITEST_VM_CONTEXT_SYMBOL, c as createNodeImportMeta } from './index.BL4vQQmU.js';
-import { b as setupEnv } from './setup-common.B4thxEYH.js';
+import { b as setupEnv } from './setup-common.DeU067LO.js';
 import { p as provideWorkerState } from './utils.DYj33du9.js';
 
 function interopCommonJsModule(interopDefault, mod) {

@@ -1,21 +1,21 @@
 import { runInThisContext } from 'node:vm';
 import { s as spyModule } from './spy.oxxz24NZ.js';
-import { r as resolveTestRunner, a as resolveSnapshotEnvironment, d as detectAsyncLeaks, s as setupChaiConfig } from './index.3TeS_PR2.js';
+import { r as resolveTestRunner, a as resolveSnapshotEnvironment, d as detectAsyncLeaks, s as setupChaiConfig } from './index.-XHGrjOj.js';
 import { l as loadEnvironment, e as emitModuleRunner, a as listenForErrors } from './init.wWYRfivN.js';
 import { Traces } from '../traces.js';
 import { V as VitestEvaluatedModules } from './rpc.CvrmQyM9.js';
 import { s as startVitestModuleRunner, c as createNodeImportMeta } from './index.BL4vQQmU.js';
 import { performance as performance$1 } from 'node:perf_hooks';
 import { s as startCoverageInsideWorker, a as stopCoverageInsideWorker } from './coverage.Czepb-9c.js';
-import { i as index, g as globalExpect, v as vi } from './index.Bm5db0MZ.js';
+import { i as index, g as globalExpect, v as vi } from './index.DqplRnCw.js';
 import { c as closeInspector } from './inspector.CvyFGlXm.js';
-import { s as startTests, p as publicCollect } from './run.PRKEnVve.js';
+import { s as startTests, p as publicCollect } from './run.Bu9X8MTO.js';
 import { createRequire } from 'node:module';
 import timers from 'node:timers';
 import timersPromises from 'node:timers/promises';
 import util from 'node:util';
 import { K as KNOWN_ASSET_TYPES } from './pathe.M-eThtNZ.Cyw_GpJq.js';
-import { s as setupCommonEnv, b as setupEnv } from './setup-common.B4thxEYH.js';
+import { s as setupCommonEnv, b as setupEnv } from './setup-common.DeU067LO.js';
 import { g as getWorkerState, r as resetModules, p as provideWorkerState, a as getSafeWorkerState } from './utils.DYj33du9.js';
 
 // this should only be used in Node

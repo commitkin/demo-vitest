@@ -3,7 +3,7 @@ import { y } from './tinyrainbow.Ht9iggcq.js';
 import { s as stringify, f as format$1, a as formatRegExp, t as truncateString, i as inspect } from './display.pkpxlVcY.js';
 import { q as deepClone, u as getOwnProperties, g as getType$1, v as isObject, w as filterOutComments, x as ordinal, e as createDefer, y as assertTypes, t as toArray, z as isNegativeNaN, A as unique, B as objectAttr } from './pathe.M-eThtNZ.Cyw_GpJq.js';
 import { e as diffSequences, b as serializeValue, f as parseSingleStack, a as getSafeTimers } from './source-map.Cl3w9DJx.js';
-import { createTaskName, createFileTask, calculateSuiteHash, interpretTaskModes, someTasksAreOnly, hasTests, hasFailed } from '../task-utils.js';
+import { createTaskName, createFileTask, calculateSuiteHash, interpretTaskModes, hasFailed } from '../task-utils.js';
 
 const RealDate = Date;
 function random(seed) {
@@ -2767,8 +2767,17 @@ function createSuiteCollector(name, factory = () => {}, mode, each, suiteOptions
 		if (!file) throw new TypeError("File is required to collect tasks.");
 		if (factory) await runWithSuite(collector, () => factory(test));
 		const allChildren = [];
-		for (const i of tasks) allChildren.push(i.type === "collector" ? await i.collect(file) : i);
+		let containsOnly = false;
+		let containsTest = false;
+		for (const i of tasks) {
+			const child = i.type === "collector" ? await i.collect(file) : i;
+			allChildren.push(child);
+			if (child.mode === "only" || child.type === "suite" && child.containsOnly) containsOnly = true;
+			if (child.type === "test" || child.type === "suite" && child.containsTest) containsTest = true;
+		}
 		suite.tasks = allChildren;
+		suite.containsOnly = containsOnly;
+		suite.containsTest = containsTest;
 		return suite;
 	}
 	collectTask(collector);
@@ -3389,7 +3398,11 @@ async function collectTests(specs, runner) {
 				if (durations) file.importDurations = durations;
 			}
 			calculateSuiteHash(file);
-			const hasOnlyTasks = someTasksAreOnly(file);
+			// the file's children are assembled here (not in a suite collector), so
+			// roll up the collection-time flags for the file itself
+			file.containsOnly = file.tasks.some((t) => t.mode === "only" || t.type === "suite" && t.containsOnly);
+			file.containsTest = file.tasks.some((t) => t.type === "test" || t.type === "suite" && t.containsTest);
+			const hasOnlyTasks = file.containsOnly;
 			if (!testTagsFilter && !defaultTagsFilter && config.tagsFilter) defaultTagsFilter = createTagsFilter(config.tagsFilter, config.tags);
 			interpretTaskModes(file, testNamePattern ?? config.testNamePattern, testLocations, testIds, testTagsFilter ?? defaultTagsFilter, hasOnlyTasks, false, config.allowOnly);
 			if (file.mode === "queued") file.mode = "run";
@@ -3988,7 +4001,7 @@ async function runSuite(suite, runner) {
 			if (!suiteRan) markTasksAsSkipped(suite, runner);
 			failTask(suite.result, e, runner.config._diffOptions);
 		}
-		if (suite.mode === "run" || suite.mode === "queued") if (!runner.config.passWithNoTests && !hasTests(suite)) {
+		if (suite.mode === "run" || suite.mode === "queued") if (!runner.config.passWithNoTests && !suite.containsTest) {
 			suite.result.state = "fail";
 			if (!suite.result.errors?.length) {
 				const error = processError(/* @__PURE__ */ new Error(`No test found in suite ${suite.name}`));
