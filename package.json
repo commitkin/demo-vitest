@@ -171,8 +171,8 @@
     "obug": "^2.1.4",
     "picomatch": "^4.0.5",
     "std-env": "^4.2.0",
-    "tinybench": "6.0.1",
-    "tinyexec": "1.0.2",
+    "tinybench": "^6.0.1",
+    "tinyexec": "^1.0.2",
     "tinyglobby": "^0.2.17",
     "why-is-node-running": "^2.3.0",
     "@vitest/mocker": "5.0.0-beta.7"
