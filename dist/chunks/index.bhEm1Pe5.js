@@ -2,12 +2,12 @@ import * as nodeos from 'node:os';
 import nodeos__default, { homedir, tmpdir, hostname } from 'node:os';
 import { j as join, b as basename, d as dirname, i as isAbsolute, r as resolve, a as relative, A as unique, e as createDefer, s as slash, c as cleanUrl, F as deepMerge, n as normalize, t as toArray, m as isPrimitive, G as withTrailingSlash, H as wrapId, f as extname, h as KNOWN_ASSET_RE, I as isExternalUrl, J as unwrapId, q as deepClone, L as sanitizeFilePath, p as noop$1 } from './pathe.M-eThtNZ.Cyw_GpJq.js';
 import { T as TraceMap, o as originalPositionFor, d as getDefaultExportFromCjs, k as generatedPositionFor, l as eachMapping, m as stackIgnorePatterns, h as parseErrorStacktrace, p as parseStacktrace, b as serializeValue } from './source-map.Cl3w9DJx.js';
-import { v as version$1 } from './cac.Cbb553eS.js';
+import { v as version$1 } from './cac.DgAq5BTs.js';
 import { a as defaultPort, c as configFiles, d as defaultBrowserPort, b as defaultInspectPort } from './constants.-juJ8b_4.js';
 import { rootDir, distDir } from '../path.js';
-import { z as validateTags, A as limitConcurrency, B as shuffle, C as createTagsFilter } from './run.PRKEnVve.js';
+import { z as validateTags, A as limitConcurrency, B as shuffle, C as createTagsFilter } from './run.Bu9X8MTO.js';
 import { N as NativeModuleRunner, i as isPackageExists, r as resolveModule } from './nativeModuleRunner.DXlFyahH.js';
-import { createFileTask as createFileTask$1, createTaskName, calculateSuiteHash, convertTasksToEvents, hasFailed, generateFileHash, getTestName, hasFailedSnapshot, getTests, getSuites, getTasks, getFullName, someTasksAreOnly, interpretTaskModes } from '../task-utils.js';
+import { createFileTask as createFileTask$1, createTaskName, calculateSuiteHash, convertTasksToEvents, hasFailed, generateFileHash, getTestName, hasFailedSnapshot, getTests, getSuites, getTasks, getFullName, interpretTaskModes } from '../task-utils.js';
 import { Traces } from '../traces.js';
 import * as fs from 'node:fs';
 import fs__default, { promises, existsSync, mkdirSync, readFileSync, writeFileSync, chmodSync, realpathSync, statSync, readdirSync } from 'node:fs';
@@ -781,6 +781,7 @@ function createFileTask(project, testFilepath, code, requestMap, filepath, fileT
 			};
 			definition.task = task;
 			latestSuite.tasks.push(task);
+			if (mode === "only") markAncestorsContainOnly(latestSuite);
 			lastSuite = task;
 			return;
 		}
@@ -810,6 +811,7 @@ function createFileTask(project, testFilepath, code, requestMap, filepath, fileT
 		};
 		definition.task = task;
 		latestSuite.tasks.push(task);
+		if (mode === "only") markAncestorsContainOnly(latestSuite);
 	});
 	calculateSuiteHash(file);
 	markDynamicTests(file.tasks);
@@ -861,6 +863,16 @@ async function transformSSR(project, filepath) {
 		...transformResult,
 		fileTags
 	} : null;
+}
+// Walk up from the suite a task was added to, marking each ancestor as
+// containing an `only` task. Stops at the first already-marked ancestor (its
+// own ancestors are already marked), keeping the total work linear.
+function markAncestorsContainOnly(suite) {
+	let current = suite;
+	while (current && !current.containsOnly) {
+		current.containsOnly = true;
+		current = current.suite;
+	}
 }
 function markDynamicTests(tasks) {
 	for (const task of tasks) {
@@ -14290,7 +14302,7 @@ class Vitest {
 		// root-level browser server the API lives on the same shared httpServer and
 		// is only needed when a UI (Vitest dashboard or browser orchestrator) is served.
 		const apiNeeded = !this._rootBrowserParent || resolved.ui || resolved.browser.ui;
-		if (resolved.api && resolved.watch && apiNeeded) (await import('./setup.Cx8ue20H.js')).setup(this);
+		if (resolved.api && resolved.watch && apiNeeded) (await import('./setup.BQKnQOoF.js')).setup(this);
 		await this._fsCache.ensureCacheIntegrity();
 		await Promise.all([...this._onSetServer.map((fn) => fn()), this._traces.waitInit()]);
 	}
@@ -14773,7 +14785,7 @@ class Vitest {
 		})));
 		const tagsFilter = this.config.tagsFilter ? createTagsFilter(this.config.tagsFilter, this.config.tags) : void 0;
 		// Phase 2: cross-file .only resolution
-		const globalHasOnly = results.some(({ file }) => someTasksAreOnly(file));
+		const globalHasOnly = results.some(({ file }) => !!file.containsOnly);
 		for (const { file, specification } of results) {
 			const config = specification.project.config;
 			interpretTaskModes(file, config.testNamePattern, specification.testLines, specification.testIds, tagsFilter, globalHasOnly, false, config.allowOnly);
@@ -14786,7 +14798,7 @@ class Vitest {
 			return createFailedFileTask(specification.project, specification.moduleId, error);
 		});
 		const config = specification.project.config;
-		const hasOnly = someTasksAreOnly(file);
+		const hasOnly = !!file.containsOnly;
 		const tagsFilter = this.config.tagsFilter ? createTagsFilter(this.config.tagsFilter, this.config.tags) : void 0;
 		interpretTaskModes(file, config.testNamePattern, specification.testLines, specification.testIds, tagsFilter, hasOnly, false, config.allowOnly);
 		// register in state, so it can be retrieved by "getReportedEntity"

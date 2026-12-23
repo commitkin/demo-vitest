@@ -2,9 +2,9 @@ import * as chai from 'chai';
 import { createHook } from 'node:async_hooks';
 import { t as takeCoverageInsideWorker } from './coverage.Czepb-9c.js';
 import { r as rpc } from './rpc.CvrmQyM9.js';
-import { l as loadDiffConfig, a as loadSnapshotSerializers } from './setup-common.B4thxEYH.js';
+import { l as loadDiffConfig, a as loadSnapshotSerializers } from './setup-common.DeU067LO.js';
 import { g as getWorkerState } from './utils.DYj33du9.js';
-import { T as TestRunner } from './index.Bm5db0MZ.js';
+import { T as TestRunner } from './index.DqplRnCw.js';
 
 function setupChaiConfig(config) {
 	Object.assign(chai.config, config);
